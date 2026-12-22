@@ -18,7 +18,10 @@ SECRET_KEY = os.getenv("SECRET_KEY")
 
 MODE = os.getenv("MODE")
 
-DEBUG = os.getenv("DEBUG", "False") == "True"
+# O Dokku define DOKKU_APP_TYPE no ambiente do app. No servidor, o DEBUG fica
+# sempre desligado, mesmo que a variável DEBUG tenha sido ligada por engano.
+NO_SERVIDOR = bool(os.getenv("DOKKU_APP_TYPE"))
+DEBUG = os.getenv("DEBUG", "False") == "True" and not NO_SERVIDOR
 
 ALLOWED_HOSTS = ["*"]
 

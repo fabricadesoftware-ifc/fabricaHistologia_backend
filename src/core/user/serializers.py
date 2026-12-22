@@ -32,7 +32,17 @@ class UserRegistrationSerializer(ModelSerializer):
 class UserSerializer(ModelSerializer):
     class Meta:
         model = User
-        fields = "__all__"
+        fields: list[str] = ["id", "email", "is_verified", "date_joined"]
+        read_only_fields: list[str] = ["id", "is_verified", "date_joined"]
+
+
+class UserPublicSerializer(ModelSerializer):
+    """Usuário embutido em respostas públicas, como a autoria das lâminas."""
+
+    class Meta:
+        model = User
+        fields: list[str] = ["id", "email"]
+        read_only_fields: list[str] = fields
 
 
 class AddressDetailSerializer(ModelSerializer):

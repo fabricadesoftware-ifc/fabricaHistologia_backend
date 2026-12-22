@@ -1,6 +1,7 @@
 from core.posts.models import Posts, Point
 from core.uploader.models import Image
 from core.uploader.serializers import ImageSerializer
+from core.user.serializers import UserPublicSerializer
 from core.veterinary.models import Specie
 from rest_framework import serializers
 
@@ -80,6 +81,8 @@ class PointWriteSerializer(serializers.ModelSerializer):
 
 
 class PostsRetriveSerializer(serializers.ModelSerializer):
+    autor_user = UserPublicSerializer(read_only=True)
+
     class Meta:
         model = Posts
         fields: list[str] = [
@@ -101,6 +104,7 @@ class PostsRetriveSerializer(serializers.ModelSerializer):
 
 class PostsListSerializer(serializers.ModelSerializer):
     image = ImageSerializer()
+    autor_user = UserPublicSerializer(read_only=True)
 
     class Meta:
         model = Posts

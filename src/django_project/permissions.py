@@ -25,3 +25,9 @@ class customVerifiedPermission(BasePermission):
     
     def has_permission(self, request, view):
         return request.user and request.user.is_authenticated and request.user.is_verified or request.user.is_superuser
+
+
+class customSuperuserPermission(BasePermission):
+
+    def has_permission(self, request, view):
+        return bool(request.user and request.user.is_authenticated and request.user.is_superuser)

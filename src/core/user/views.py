@@ -2,7 +2,7 @@ from rest_framework.viewsets import ModelViewSet
 from rest_framework import status
 from rest_framework.decorators import action
 from rest_framework.response import Response
-from django_project.permissions import customVerifiedPermission, customDataPermission
+from django_project.permissions import customVerifiedPermission, customDataPermission, customSuperuserPermission
 from django.contrib.auth.password_validation import validate_password
 from django.core.exceptions import ValidationError
 from rest_framework.permissions import IsAuthenticated
@@ -32,6 +32,8 @@ class UserViewSet(ModelViewSet):
     def get_permissions(self):
         if self.action == "register":
             return []
+        if self.action in ["create", "update", "partial_update", "destroy"]:
+            return [customSuperuserPermission()]
         return super().get_permissions()
 
     @action(detail=False, methods=["get"], permission_classes=[IsAuthenticated])
