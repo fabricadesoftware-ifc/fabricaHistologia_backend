@@ -1,5 +1,6 @@
 from pathlib import Path
 import os
+from datetime import timedelta
 import dj_database_url
 from dotenv import load_dotenv
 from urllib.parse import urlparse
@@ -17,7 +18,10 @@ SECRET_KEY = os.getenv("SECRET_KEY")
 
 MODE = os.getenv("MODE")
 
-DEBUG = os.getenv("DEBUG", "False") == "True"
+# O Dokku define DOKKU_APP_TYPE no ambiente do app. No servidor, o DEBUG fica
+# sempre desligado, mesmo que a variável DEBUG tenha sido ligada por engano.
+NO_SERVIDOR = bool(os.getenv("DOKKU_APP_TYPE"))
+DEBUG = os.getenv("DEBUG", "False") == "True" and not NO_SERVIDOR
 
 ALLOWED_HOSTS = ["*"]
 
@@ -34,6 +38,7 @@ INSTALLED_APPS = [
     "cloudinary",
     "django_extensions",
     "django_celery_results",
+    "rest_framework_simplejwt",
     "corsheaders",
     "rest_framework",
     "drf_spectacular",
@@ -80,7 +85,9 @@ TEMPLATES = [
 WSGI_APPLICATION = "django_project.wsgi.application"
 
 REST_FRAMEWORK = {
-    "DEFAULT_AUTHENTICATION_CLASSES": ("core.user.authentication.TokenAuthentication",),
+    "DEFAULT_AUTHENTICATION_CLASSES": (
+        "rest_framework_simplejwt.authentication.JWTAuthentication",
+    ),
     "DEFAULT_PERMISSION_CLASSES": (
         "django_project.permissions.customDefaultPermission",
     ),
@@ -192,9 +199,11 @@ DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
 AUTH_USER_MODEL = "user.User"
 
-PASSAGE_APP_ID = os.getenv("PASSAGE_APP_ID")
-PASSAGE_API_KEY = os.getenv("PASSAGE_API_KEY")
-PASSAGE_AUTH_STRATEGY = os.getenv("PASSAGE_AUTH_STRATEGY")
+SIMPLE_JWT = {
+    "ACCESS_TOKEN_LIFETIME": timedelta(hours=1),
+    "REFRESH_TOKEN_LIFETIME": timedelta(days=7),
+    "AUTH_HEADER_TYPES": ("Bearer",),
+}
 
 
 EMAIL_BACKEND = os.getenv("EMAIL_BACKEND")
@@ -210,7 +219,7 @@ EMAIL_RECEIVER_PATHOLOGY_USER = os.getenv("EMAIL_RECEIVER_PATHOLOGY_USER")
 CELERY_TIMEZONE: str = "America/Sao_Paulo"
 CELERY_TASK_TRACK_STARTED: bool = True
 CELERY_TASK_TIME_LIMIT: int = 30 * 60
-# CELERY_BROKER_URL = os.getenv("CELERY_BROKER_URL")
+CELERY_BROKER_URL = os.getenv("CELERY_BROKER_URL")
 CELERY_RESULT_BACKEND = os.getenv("CELERY_RESULT_BACKEND")
 
 API_URL = os.getenv("API_URL")
