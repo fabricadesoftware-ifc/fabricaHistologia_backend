@@ -10,7 +10,9 @@ class User(AbstractUser):
     email = models.EmailField(_("e-mail address"), unique=True)
     passage_id = models.CharField(max_length=255, unique=True, null=True, blank=True)
     verification_token = models.CharField(max_length=100, blank=True, null=True)
-    recover_password_token = models.CharField(max_length=100, blank=True, null=True)
+    recover_password_token = models.CharField(max_length=255, blank=True, null=True)
+    recover_password_sent_at = models.DateTimeField(blank=True, null=True)
+    recover_password_attempts = models.PositiveSmallIntegerField(default=0)
     is_verified = models.BooleanField(default=False)
 
     USERNAME_FIELD = "email"
